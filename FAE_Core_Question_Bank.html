@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAE Core — Question Bank</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;font-size:14px;line-height:1.6}
+/* LAYOUT */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:230px;flex-shrink:0;background:#111827;color:#e5e7eb;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{flex:1;overflow-x:hidden}
+/* SIDEBAR */
+.sb-brand{padding:18px 16px 14px;border-bottom:1px solid #1f2937;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6b7280;font-weight:600}
+.sb-brand span{color:#f9fafb;font-size:13px;display:block;letter-spacing:0;text-transform:none;font-weight:500;margin-top:2px}
+.sb-section{padding:14px 12px 8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#4b5563;font-weight:600}
+.topic-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;background:none;border:none;color:#9ca3af;font-size:12.5px;cursor:pointer;border-radius:6px;margin-bottom:2px;text-align:left;transition:all .12s;font-family:inherit}
+.topic-btn:hover{background:#1f2937;color:#f3f4f6}
+.topic-btn.active{color:#f9fafb;font-weight:500}
+.topic-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dash-btn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;background:none;border:none;color:#9ca3af;font-size:12.5px;cursor:pointer;border-radius:6px;margin:8px 0 0;text-align:left;transition:all .12s;font-family:inherit;border-top:1px solid #1f2937;padding-top:13px}
+.dash-btn:hover{color:#f3f4f6}
+.dash-btn.active{color:#f9fafb;font-weight:500}
+.sb-qs{padding:4px 8px}
+.q-item{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:6px;cursor:pointer;transition:background .1s;margin-bottom:1px}
+.q-item:hover{background:#1f2937}
+.q-item.active{background:#1f2937}
+.q-meta{font-size:10px;color:#4b5563;font-family:monospace;white-space:nowrap}
+.q-name{font-size:12px;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.q-item.active .q-name{color:#f3f4f6}
+.q-score-badge{font-size:10px;font-family:monospace;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.q-flag{font-size:10px;color:#ef4444;flex-shrink:0}
+/* HEADER */
+.q-header{background:#fff;border-bottom:1px solid #e5e7eb;padding:16px 28px}
+.q-header-row{display:flex;align-items:flex-start;gap:12px}
+.paper-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:3px;font-family:monospace}
+.q-title{font-size:17px;font-weight:600;margin-bottom:5px}
+.standards-row{display:flex;flex-wrap:wrap;gap:5px}
+.std{font-size:11px;background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;padding:2px 7px;border-radius:3px}
+/* ACCORDION */
+.acc{background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin:12px 20px;overflow:hidden}
+.acc-head{width:100%;background:none;border:none;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-align:left;transition:background .1s}
+.acc-head:hover{background:#f9fafb}
+.acc-head svg{transition:transform .2s;flex-shrink:0}
+.acc-body{padding:18px 18px;border-top:1px solid #f3f4f6}
+/* SCENARIO */
+.sc-para{font-size:13.5px;line-height:1.8;color:#374151;margin-bottom:10px}
+.sc-para:last-child{margin-bottom:0}
+.req-box{background:#fffbeb;border-left:3px solid #f59e0b;padding:12px 14px;border-radius:0 6px 6px 0;margin-top:12px;font-size:13px;color:#451a03;line-height:1.75}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin-bottom:14px}
+table.app{width:100%;border-collapse:collapse;font-family:monospace;font-size:12px}
+table.app th{font-family:-apple-system,sans-serif;font-size:11px;font-weight:600;padding:7px 10px;text-align:left;color:#374151;border-bottom:2px solid #d1d5db;white-space:nowrap;background:#f9fafb}
+table.app th:not(:first-child){text-align:right}
+table.app td{padding:6px 10px;border-bottom:1px solid #f3f4f6;color:#1f2937}
+table.app td:not(:first-child){text-align:right}
+table.app tr.tot td{font-weight:700;border-top:2px solid #d1d5db;border-bottom:none;background:#f9fafb}
+table.app tr:last-child td{border-bottom:none}
+.tbl-note{font-size:12px;color:#6b7280;padding:3px 0;border-top:1px solid #f3f4f6}
+/* SOLUTION */
+.sol-item{border-left:3px solid #e5e7eb;padding-left:14px;margin-bottom:18px}
+.sol-item:last-child{margin-bottom:0}
+.sol-h{font-size:12px;font-weight:700;margin-bottom:5px}
+.sol-b{font-size:13.5px;line-height:1.75;color:#374151}
+.journal{font-family:monospace;font-size:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:10px 14px;margin-top:8px;white-space:pre;line-height:1.8;overflow-x:auto}
+/* CHECKLIST */
+.cl-item{display:flex;align-items:flex-start;gap:11px;padding:8px 0;border-bottom:1px solid #f3f4f6}
+.cl-item:last-of-type{border-bottom:none}
+.chk{width:18px;height:18px;border:1.5px solid #d1d5db;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .12s;background:#fff}
+.chk.on{background:#166534;border-color:#166534;color:#fff}
+.cl-text{font-size:13.5px;line-height:1.6}
+.score-bar-wrap{margin-top:14px}
+.score-bar-label{display:flex;justify-content:space-between;font-size:12px;color:#6b7280;margin-bottom:5px}
+.score-bar-track{height:5px;background:#f3f4f6;border-radius:3px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.cl-intro{font-size:12.5px;color:#6b7280;margin-bottom:14px;padding:8px 10px;background:#f9fafb;border-radius:6px}
+/* DASHBOARD */
+.dash-wrap{padding:24px}
+.dash-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.dash-sub{font-size:13px;color:#6b7280;margin-bottom:24px}
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.topic-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px}
+.topic-card-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.topic-card-label{font-size:13px;font-weight:600}
+.topic-card-sub{font-size:12px;color:#6b7280;margin-bottom:8px}
+.mini-bar{height:4px;background:#f3f4f6;border-radius:2px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+.section-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:10px}
+.flag-item,.weak-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f3f4f6;font-size:13px}
+.flag-item:last-child,.weak-item:last-child{border-bottom:none}
+.pct-badge{font-size:11px;font-family:monospace;padding:2px 6px;border-radius:4px}
+/* PLACEHOLDER */
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 32px;text-align:center;color:#9ca3af}
+.placeholder svg{margin-bottom:14px;opacity:.4}
+.placeholder-title{font-size:15px;font-weight:500;color:#6b7280;margin-bottom:6px}
+.placeholder-sub{font-size:13px}
+/* FLAG BTN */
+.flag-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;font-family:inherit;color:#374151;transition:all .12s;margin:10px 20px 0 auto;width:fit-content}
+.flag-btn:hover{border-color:#d1d5db;background:#f9fafb}
+.flag-btn.flagged{border-color:#fca5a5;background:#fff1f2;color:#dc2626}
+/* EMPTY STATE */
+.empty-dash{padding:32px;text-align:center;color:#9ca3af;font-size:13px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-brand">FAE Core<span>Question Bank</span></div>
+    <div style="padding:10px 12px 4px">
+      <div class="sb-section">Topics</div>
+      <button class="topic-btn active" data-topic="FR" onclick="setTopic('FR',this)">
+        <span class="topic-dot" style="background:#185FA5"></span>FR — Financial Reporting
+      </button>
+      <button class="topic-btn" data-topic="SML" onclick="setTopic('SML',this)">
+        <span class="topic-dot" style="background:#534AB7"></span>SML — Strategic Mgmt
+      </button>
+      <button class="topic-btn" data-topic="DAAIET" onclick="setTopic('DAAIET',this)">
+        <span class="topic-dot" style="background:#0F6E56"></span>DAAIET — Data &amp; AI
+      </button>
+      <button class="topic-btn" data-topic="RMS" onclick="setTopic('RMS',this)">
+        <span class="topic-dot" style="background:#A32D2D"></span>RMS — Risk &amp; Sustainability
+      </button>
+      <button class="dash-btn" id="dash-btn" onclick="showDash()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Progress dashboard
+      </button>
+    </div>
+    <div id="sb-qs" class="sb-qs" style="margin-top:8px"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main-content"></div>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const TOPICS={
+  FR:{label:"Financial Reporting",c:"#185FA5",bg:"#E6F1FB",tc:"#0C447C"},
+  SML:{label:"Strategic Mgmt & Leadership",c:"#534AB7",bg:"#EEEDFE",tc:"#3C3489"},
+  DAAIET:{label:"Data Analytics, AI & Emerging Tech",c:"#0F6E56",bg:"#E1F5EE",tc:"#085041"},
+  RMS:{label:"Risk Mgmt & Sustainability",c:"#A32D2D",bg:"#FCEBEB",tc:"#791F1F"},
+};
+
+const QS=[
+// ── FR SP1 Q1 ──────────────────────────────────────────────────────────────
+{id:"fr-sp1-q1",topic:"FR",paper:"SP1",co:"Cruise Control Ltd",qn:1,
+title:"Aurora Build Costs",stds:["IAS 16","IAS 23","IFRS 9","IAS 24"],loaded:true,
+scenario:[
+  "You are Philip Ryan, Financial Controller with Cruise Control Limited (CCL), a subsidiary of Duppy Conqueror (DC). CCL is constructing the cruise ship Aurora, originally budgeted at €/£1,200m across three stages. Staff resignations and outsourced accounting mean full IAS/IFRS rigour may not have been applied.",
+  "Kate Dwyer (Acting CFO) asks you to review the capitalised expenditure at Appendix 1 and advise if any changes are required — with comprehensive reference to IAS/IFRS standards and including all required journal entries.",
+  "Kate also asks: briefly explain how the €/£80m intercompany loan from parent DC should be accounted for in CCL's company financial statements and what disclosures are required. Note: CCL has challenging banking covenants (mostly EBITDA-based) being tested shortly."
+],
+appendices:[
+{title:"Appendix 1 — Aurora Capitalised Costs (€/£ '000)",
+hdrs:["Item","2x19","2x20","2x21","Total","Note"],
+rows:[["Design costs — Hull, Keel & Framework","32,600","—","—","32,600",""],
+["Material costs — Hull, Keel & Framework","284,000","—","—","284,000","1"],
+["Maintenance costs — Hull & Keel","—","4,000","4,000","8,000",""],
+["Labour costs","45,600","22,800","36,800","105,200","2"],
+["Inner fitout (10% completed)","—","62,000","56,000","118,000","3"],
+["Marketing","—","6,000","—","6,000","4"],
+["Borrowing costs","3,000","7,300","9,700","20,000","5"],
+["TOTAL","365,200","102,100","106,500","573,800",""]],
+tot:[0,0,0,0,0,0,0,1],
+notes:["Note 1: €/£284m gross materials. 5% rebate paid back to CCL, credited to other income.",
+"Note 2: Labour includes €/£7.2m penalty for suspension of contracted services during 2x20 lockdown. No penalty in 2x21 (contract renegotiated).",
+"Note 3: At end of 2x21, redesign to 5-star. 20% of fitout (€/£23.6m) unusable — donated to schools/hospitals. Supplier cannot accept returns.",
+"Note 4: Marketing campaign targeting 4-star leisure market for 2x21 cruises.",
+"Note 5: Loans from DC (€/£80m), Komms Bank (€/£60m), Inter Bank (various). 4% p.a. interest only. Capital repaid end of 5-year term."]},
+{title:"Loan Drawdowns & Interest Capitalised (€/£ '000)",
+hdrs:["Drawdown Date","Provider","Principal","2x19 Int","2x20 Int","2x21 Int"],
+rows:[["1 April 2x19","Duppy Conqueror (DC)","80,000","2,400","3,200","3,200"],
+["1 October 2x19","Komms Bank","60,000","600","2,400","2,400"],
+["1 April 2x20","Inter Bank","40,000","—","1,200","1,600"],
+["1 October 2x20","Inter Bank","50,000","—","500","2,000"],
+["1 July 2x21","Inter Bank","25,000","—","—","500"],
+["TOTAL","","255,000","3,000","7,300","9,700"]],
+tot:[0,0,0,0,0,1],
+notes:["Construction suspended: 1 April 2x20 – 30 June 2x20","Construction suspended: 1 January 2x21 – 31 March 2x21"]}
+],
+sol:[
+{h:"IAS 16 — Material rebate",c:"#185FA5",
+b:"The 5% rebate of €/£14.2m (5% × €/£284m) reduces the cost of materials. CCL has incorrectly credited it to other income — it must be netted against PPE. Reduce capitalised cost by €/£14.2m.",
+j:"DR Other income (P&L)       14,200\nCR PPE — Aurora (SOFP)      14,200\nBeing: correction of rebate incorrectly recognised as income"},
+{h:"IAS 16 — Maintenance costs",c:"#185FA5",
+b:"€/£8m maintenance costs do not bring the asset to a better condition — they maintain existing condition only. Not directly attributable to construction. Expense in the period incurred.",
+j:"DR Maintenance expense (P&L)   8,000\nCR PPE — Aurora (SOFP)         8,000\nBeing: reclassification of maintenance costs incorrectly capitalised"},
+{h:"IAS 16 — Labour penalty",c:"#185FA5",
+b:"The €/£7.2m penalty for suspension of the labour contract in 2x20 is not directly attributable to construction — it is an abnormal cost. Expense in 2x20.",
+j:"DR Penalty expense (P&L)    7,200\nCR PPE — Aurora (SOFP)      7,200\nBeing: reclassification of abnormal penalty cost"},
+{h:"IAS 16 — Obsolete fitout materials",c:"#185FA5",
+b:"20% of fitout (€/£23.6m = 20% × €/£118m) cannot be used following the redesign. No residual value, no ability to return to supplier. Write off immediately to P&L.",
+j:"DR Write-off expense (P&L)   23,600\nCR PPE — Fitout (SOFP)       23,600\nBeing: write-off of fitout materials rendered obsolete"},
+{h:"IAS 38 / IAS 16 — Marketing",c:"#185FA5",
+b:"Marketing spend of €/£6m cannot be capitalised — not directly attributable to constructing the physical asset. Under IAS 38, marketing costs cannot be recognised as intangibles either. Expense immediately.",
+j:"DR Marketing expense (P&L)   6,000\nCR PPE — Aurora (SOFP)       6,000\nBeing: reclassification of marketing costs"},
+{h:"IAS 23 — Borrowing cost suspension",c:"#185FA5",
+b:"IAS 23 requires suspension of borrowing cost capitalisation when active development is interrupted. Two periods apply: 1 Apr–30 Jun 2x20 and 1 Jan–31 Mar 2x21 (3 months each). Calculate interest on all active loans during each window and remove from PPE."},
+{h:"IFRS 9 & IAS 24 — DC intercompany loan",c:"#185FA5",
+b:"The €/£80m loan from parent DC is a financial liability measured at amortised cost under IFRS 9 using the EIR method. IAS 24 (Related Party Disclosures) requires: nature of relationship (parent), loan terms (€/£80m, 4% p.a., 5-year), interest charged in period, and outstanding balance.",
+j:"DR Interest expense (P&L)          3,200\nCR Bank / Accrued interest (SOFP)   3,200\nBeing: annual interest on DC loan (€/£80m × 4%)"},
+],
+cl:["Material rebate (€/£14.2m) netted against PPE — not credited to other income",
+"Maintenance costs (€/£8m) expensed — not capital expenditure under IAS 16",
+"Labour penalty (€/£7.2m) expensed — abnormal cost, not directly attributable",
+"Obsolete fitout materials (€/£23.6m = 20% × €/£118m) written off to P&L",
+"Marketing costs (€/£6m) expensed — not capitalised under IAS 16 / IAS 38",
+"IAS 23 — both suspension periods identified (Apr–Jun 2x20 and Jan–Mar 2x21)",
+"IAS 23 — borrowing cost suspension calculation performed for active loans in each period",
+"DC loan — IFRS 9 amortised cost / EIR method identified and applied",
+"IAS 24 — related party disclosures covered (nature, terms, interest, outstanding balance)",
+"Journals provided for at least 3 of the required adjustments"]},
+
+// ── FR SP1 Q2 ──────────────────────────────────────────────────────────────
+{id:"fr-sp1-q2",topic:"FR",paper:"SP1",co:"Cruise Control Ltd",qn:2,
+title:"Foreign Deposits & Revenue Recognition",stds:["IAS 21","IFRS 15"],loaded:true,
+scenario:[
+  "CCL holds foreign deposits from cruise customers in USD, South African Rand (ZAR) and Indian Rupee (INR). Customers originally booked 2x21 cruises and rolled deposits forward to 2x23 following construction delays.",
+  "Kate asks you to: (1) quantify and explain the impact of the foreign currency deposits on CCL's 2x21 financial statements, referencing IAS 21 with journals; (2) assess whether 2x21 deposits translated at year-end rates and recorded as revenue is correct under IFRS 15; (3) advise on accounting for the €/£7m commissions paid to travel agents."
+],
+appendices:[
+{title:"Appendix 2 — Foreign Deposits (amounts in '000s of respective currency)",
+hdrs:["Item","USD $'000","ZAR R'000","INR ₹'000"],
+rows:[["Deposits held at 31 Dec 2x20","13,440","79,200","302,600"],
+["Deposits received during 2x21","3,810","32,800","177,400"]],
+tot:[0,0],
+notes:["Rates at 31 Dec 2x20: $ : €/£ = 1.20:1  |  R : €/£ = 18:1  |  ₹ : €/£ = 89:1",
+"Rates at 31 Dec 2x21: $ : €/£ = 1.15:1  |  R : €/£ = 16:1  |  ₹ : €/£ = 96:1",
+"Travel agents: all T&Cs set by CCL. Clients pay CCL directly. Agents have no ultimate responsibility to clients.",
+"Total commissions paid to agents in 2x21: €/£7m"]}
+],
+sol:[
+{h:"IAS 21 — 2x20 deposits (monetary items)",c:"#185FA5",
+b:"Deposits held at 31 Dec 2x20 are monetary items — retranslate at the 2x21 closing rate. The difference between 2x20 and 2x21 rate translations is an exchange difference recognised in P&L. Note: USD weakened (1.20→1.15), ZAR weakened (18→16), INR weakened against euro (89→96). Calculate and recognise the gain/loss on each currency separately.",
+j:"Example — USD deposits held at 31 Dec 2x20:\nAt 2x20 rate: $13,440 / 1.20 = €/£11,200\nAt 2x21 rate: $13,440 / 1.15 = €/£11,687\nFX gain: €/£487k\n\nDR Monetary deposit (SOFP)   487\nCR FX gain (P&L)             487\nBeing: retranslation of USD deposits at 2x21 closing rate"},
+{h:"IFRS 15 — 2x21 deposits incorrectly recorded as revenue",c:"#185FA5",
+b:"Deposits received in 2x21 are not revenue. Under IFRS 15, revenue is recognised only when CCL satisfies its performance obligation (delivering the cruise). No cruise has been provided — deposits are deferred income (contract liabilities). The accountant's treatment is incorrect and must be reversed. Also, 2x21 deposits should be translated at the transaction date rate when received, not the year-end rate (they are non-monetary once classified as deferred income).",
+j:"DR Revenue (P&L)                          [deposit totals]\nCR Deferred income / Contract liability    [deposit totals]\nBeing: reversal of deposits incorrectly recognised as revenue"},
+{h:"IFRS 15 — Travel agent commissions (agent vs principal)",c:"#185FA5",
+b:"Travel agents are agents — all T&Cs set by CCL, clients pay CCL directly, agents bear no client responsibility. CCL is the principal. The €/£7m commissions are costs of obtaining a contract under IFRS 15. Capitalise as a contract cost asset and amortise over the performance period — unless the amortisation period would be one year or less, in which case the practical expedient allows immediate expensing."},
+],
+cl:["2x20 deposits correctly identified as monetary items under IAS 21",
+"Retranslation at 2x21 closing rates calculated for all three currencies",
+"FX difference correctly recognised in P&L (not OCI)",
+"2x21 deposits correctly identified as deferred income / contract liability — not revenue",
+"IFRS 15 five-step model referenced — performance obligation not yet satisfied",
+"2x21 deposits should be translated at transaction date rate — not year-end rate",
+"Agent vs principal analysis — travel agents correctly identified as agents",
+"Commission treatment — contract cost asset or practical expedient correctly applied",
+"Journals provided for retranslation and revenue reversal"]},
+
+// ── FR PLACEHOLDERS ────────────────────────────────────────────────────────
+{id:"fr-sp2-q1",topic:"FR",paper:"SP2",co:"K-Dare Ltd",qn:1,title:"Step-Acquisition: Associate → Subsidiary",stds:["IAS 28","IFRS 3","Negative Goodwill"],loaded:false},
+{id:"fr-sp2-q2",topic:"FR",paper:"SP2",co:"K-Dare Ltd",qn:2,title:"Revenue, Prior Period Error & Bad Debts",stds:["IFRS 15","IAS 8","IFRS 9"],loaded:false},
+{id:"fr-sp3-q1",topic:"FR",paper:"SP3",co:"Virtuality Retail Ltd",qn:1,title:"IFRS 5 Disposal Group, IAS 16 & IFRS 16 Leases",stds:["IFRS 5","IAS 16","IAS 36","IAS 10","IFRS 16"],loaded:false},
+{id:"fr-sp3-q2",topic:"FR",paper:"SP3",co:"Virtuality Retail Ltd",qn:2,title:"Inventories & Related Party",stds:["IAS 2","IAS 24"],loaded:false},
+{id:"fr-sp4-q1",topic:"FR",paper:"SP4",co:"Frozen Delights Ltd",qn:1,title:"Statement of Cash Flows",stds:["IAS 7"],loaded:false},
+{id:"fr-sp4-q2",topic:"FR",paper:"SP4",co:"Frozen Delights Ltd",qn:2,title:"Revenue Recognition: Christmas Order",stds:["IFRS 15","IAS 37"],loaded:false},
+// ── SML PLACEHOLDERS ───────────────────────────────────────────────────────
+{id:"sml-sp1-q4",topic:"SML",paper:"SP1",co:"Cruise Control Ltd",qn:4,title:"Finance Options: Bank Debt vs IPO",stds:["Strategic Finance","Capital Structure"],loaded:false},
+{id:"sml-sp1-q6",topic:"SML",paper:"SP1",co:"Cruise Control Ltd",qn:6,title:"Project Management Quadrant Model",stds:["Project Management"],loaded:false},
+{id:"sml-sp2-q7",topic:"SML",paper:"SP2",co:"K-Dare Ltd",qn:7,title:"SWOT Analysis",stds:["SWOT","Strategic Analysis"],loaded:false},
+{id:"sml-sp2-q8",topic:"SML",paper:"SP2",co:"K-Dare Ltd",qn:8,title:"NPV (Pur-Pak) & Growth Strategy",stds:["NPV","Terminal Value","WACC"],loaded:false},
+{id:"sml-sp3-q5",topic:"SML",paper:"SP3",co:"Virtuality Retail Ltd",qn:5,title:"Kotter's 8-Step Change Model",stds:["Kotter","Change Management"],loaded:false},
+{id:"sml-sp3-q8",topic:"SML",paper:"SP3",co:"Virtuality Retail Ltd",qn:8,title:"Marketing Strategy & 4Ps",stds:["4Ps","Digital Strategy"],loaded:false},
+{id:"sml-sp4-q4",topic:"SML",paper:"SP4",co:"Frozen Delights Ltd",qn:4,title:"Negotiation: Distributive vs Integrative",stds:["Negotiation","BATNA"],loaded:false},
+{id:"sml-sp4-q6",topic:"SML",paper:"SP4",co:"Frozen Delights Ltd",qn:6,title:"NPV Correction & Investment Appraisal",stds:["NPV","DCF","Error Correction"],loaded:false},
+// ── DAAIET PLACEHOLDERS ────────────────────────────────────────────────────
+{id:"daaiet-sp1-q5",topic:"DAAIET",paper:"SP1",co:"Cruise Control Ltd",qn:5,title:"Cloud Technology & Digital Transformation",stds:["Cloud Computing","Digital Strategy"],loaded:false},
+{id:"daaiet-sp1-q7",topic:"DAAIET",paper:"SP1",co:"Cruise Control Ltd",qn:7,title:"AI Booking Technology & Commission Calc",stds:["AI","NLP","RPA"],loaded:false},
+{id:"daaiet-sp2-q4",topic:"DAAIET",paper:"SP2",co:"K-Dare Ltd",qn:4,title:"Data Analytics Lifecycle & Dashboard",stds:["Data Analytics","DIKW"],loaded:false},
+{id:"daaiet-sp2-q5",topic:"DAAIET",paper:"SP2",co:"K-Dare Ltd",qn:5,title:"RPA & SIPOC Framework",stds:["RPA","AI","SIPOC"],loaded:false},
+{id:"daaiet-sp3-q3",topic:"DAAIET",paper:"SP3",co:"Virtuality Retail Ltd",qn:3,title:"AI Chatbot: Discounted Payback Analysis",stds:["AI","Chatbot","Payback Period"],loaded:false},
+{id:"daaiet-sp3-q4",topic:"DAAIET",paper:"SP3",co:"Virtuality Retail Ltd",qn:4,title:"Cryptocurrency & Bitcoin Accounting",stds:["IAS 38","IFRS 9","Crypto"],loaded:false},
+{id:"daaiet-sp4-q3",topic:"DAAIET",paper:"SP4",co:"Frozen Delights Ltd",qn:3,title:"Data Analytics: DIKW & Inner Join",stds:["Data Analytics","DIKW"],loaded:false},
+{id:"daaiet-sp4-q7",topic:"DAAIET",paper:"SP4",co:"Frozen Delights Ltd",qn:7,title:"Blockchain",stds:["Blockchain","DLT","Smart Contracts"],loaded:false},
+// ── RMS PLACEHOLDERS ───────────────────────────────────────────────────────
+{id:"rms-sp1-q3",topic:"RMS",paper:"SP1",co:"Cruise Control Ltd",qn:3,title:"Sustainability & LNG Cost Analysis",stds:["CSR","Sustainability","Cost Comparison"],loaded:false},
+{id:"rms-sp1-q8",topic:"RMS",paper:"SP1",co:"Cruise Control Ltd",qn:8,title:"Risk Register (Immediacy × Impact)",stds:["Risk Register","Weighted Scoring"],loaded:false},
+{id:"rms-sp2-q3",topic:"RMS",paper:"SP2",co:"K-Dare Ltd",qn:3,title:"Risk Management Framework",stds:["Risk Framework","5-Stage","4Ts"],loaded:false},
+{id:"rms-sp2-q6",topic:"RMS",paper:"SP2",co:"K-Dare Ltd",qn:6,title:"CSR Strategy & UN SDGs",stds:["CSR","3 Pillars","SDGs"],loaded:false},
+{id:"rms-sp3-q6",topic:"RMS",paper:"SP3",co:"Virtuality Retail Ltd",qn:6,title:"CSR Strategy",stds:["CSR","Stakeholder Impact"],loaded:false},
+{id:"rms-sp3-q7",topic:"RMS",paper:"SP3",co:"Virtuality Retail Ltd",qn:7,title:"Risk Register",stds:["Risk Register","SFOC"],loaded:false},
+{id:"rms-sp4-q5",topic:"RMS",paper:"SP4",co:"Frozen Delights Ltd",qn:5,title:"Ethics (CAI Code of Ethics)",stds:["Ethics","CAI Code","Professional Scepticism"],loaded:false},
+{id:"rms-sp4-q8",topic:"RMS",paper:"SP4",co:"Frozen Delights Ltd",qn:8,title:"Risk Register",stds:["Risk Register","SFOC"],loaded:false},
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let state={topic:"FR",qId:"fr-sp1-q1",dash:false,progress:{}};
+
+function loadProgress(){
+  try{const s=localStorage.getItem("fae-core-v1");if(s)state.progress=JSON.parse(s);}catch(e){}
+}
+function saveProgress(){
+  try{localStorage.setItem("fae-core-v1",JSON.stringify(state.progress));}catch(e){}
+}
+
+loadProgress();
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+function qProgress(id){return state.progress[id]||{checked:[],flagged:false,score:0,total:0};}
+function scoreColor(score,total){if(!total)return"#9ca3af";const p=score/total;return p>=0.8?"#166534":p>=0.5?"#92400e":"#9f1239";}
+function setTopic(t,btn){
+  state.topic=t;state.dash=false;
+  const first=QS.find(q=>q.topic===t);
+  if(first)state.qId=first.id;
+  document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('dash-btn').classList.remove('active');
+  renderSidebar();renderMain();
+}
+function showDash(){
+  state.dash=true;
+  document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('dash-btn').classList.add('active');
+  renderMain();
+}
+function selectQ(id){
+  state.qId=id;state.dash=false;
+  document.querySelectorAll('.topic-btn').forEach(b=>{if(b.dataset.topic===state.topic)b.classList.add('active');else b.classList.remove('active');});
+  document.getElementById('dash-btn').classList.remove('active');
+  renderSidebar();renderMain();
+}
+function toggleFlag(id){
+  const p=qProgress(id);p.flagged=!p.flagged;
+  state.progress[id]=p;saveProgress();renderMain();renderSidebar();
+}
+function toggleCheck(id,idx,total){
+  const p=qProgress(id);
+  if(!p.checked||p.checked.length!==total)p.checked=Array(total).fill(false);
+  p.checked[idx]=!p.checked[idx];
+  p.score=p.checked.filter(Boolean).length;
+  p.total=total;
+  state.progress[id]=p;saveProgress();
+  renderChecklistScore(id);renderSidebar();
+}
+function renderChecklistScore(id){
+  const p=qProgress(id);
+  const el=document.getElementById('cl-score-'+id);
+  if(!el)return;
+  const pct=p.total>0?Math.round((p.score/p.total)*100):0;
+  const col=scoreColor(p.score,p.total);
+  el.innerHTML=`<div class="score-bar-label"><span>${p.score} / ${p.total} points</span><span style="color:${col};font-weight:500">${pct}%</span></div><div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;background:${col}"></div></div>`;
+}
+function toggleAcc(id){
+  const body=document.getElementById('acc-body-'+id);
+  const svg=document.getElementById('acc-svg-'+id);
+  if(!body)return;
+  const open=body.style.display!=='none';
+  body.style.display=open?'none':'';
+  if(svg)svg.style.transform=open?'':'rotate(180deg)';
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────
+function svgChevron(id,down){
+  return`<svg id="acc-svg-${id}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transform:${down?'rotate(180deg)':''};transition:transform .2s;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>`;}
+
+function renderSidebar(){
+  const qs=QS.filter(q=>q.topic===state.topic);
+  const tc=TOPICS[state.topic];
+  let html='';
+  qs.forEach(q=>{
+    const p=qProgress(q.id);
+    const active=q.id===state.qId&&!state.dash;
+    const hasScore=p.total>0;
+    const col=scoreColor(p.score,p.total);
+    html+=`<div class="q-item${active?' active':''}" onclick="selectQ('${q.id}')">
+      <div style="flex:1;min-width:0">
+        <div class="q-meta">${q.paper} · Q${q.qn}</div>
+        <div class="q-name">${q.title}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        ${p.flagged?`<span class="q-flag">⚑</span>`:''}
+        ${hasScore?`<span class="q-score-badge" style="background:${col}22;color:${col}">${p.score}/${p.total}</span>`:''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('sb-qs').innerHTML=html;
+}
+
+function renderMain(){
+  const el=document.getElementById('main-content');
+  if(state.dash){el.innerHTML=renderDash();return;}
+  const q=QS.find(x=>x.id===state.qId);
+  if(!q){el.innerHTML='';return;}
+  el.innerHTML=renderQ(q);
+  // restore accordion states and checklist
+  const p=qProgress(q.id);
+  if(p.checked){
+    const total=(q.cl||[]).length;
+    p.checked.forEach((v,i)=>{
+      const chk=document.getElementById('chk-'+q.id+'-'+i);
+      if(chk&&v)chk.classList.add('on');
+    });
+  }
+  renderChecklistScore(q.id);
+}
+
+function renderQ(q){
+  const tc=TOPICS[q.topic];
+  const p=qProgress(q.id);
+  if(!q.loaded){
+    return`<div class="placeholder">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      <div class="placeholder-title">Content not yet loaded</div>
+      <div class="placeholder-sub">Upload the ${q.paper} text files and this question will be fully populated with scenario, appendix, solution and checklist.</div>
+    </div>`;}
+
+  const stdsHtml=q.stds.map(s=>`<span class="std">${s}</span>`).join('');
+  const scHtml=q.scenario.map(p=>`<p class="sc-para">${p}</p>`).join('');
+
+  let appHtml='';
+  q.appendices.forEach((app,ai)=>{
+    const aId=`app-${q.id}-${ai}`;
+    const rowsHtml=app.rows.map((row,ri)=>`<tr class="${app.tot[ri]?'tot':''}">${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+    const notesHtml=(app.notes||[]).map(n=>`<div class="tbl-note">→ ${n}</div>`).join('');
+    appHtml+=`<div class="acc">
+      <button class="acc-head" onclick="toggleAcc('${aId}')" style="color:${tc.c}">
+        <span>📊 ${app.title}</span>${svgChevron(aId,true)}
+      </button>
+      <div id="acc-body-${aId}" class="acc-body">
+        <div class="tbl-wrap"><table class="app"><thead><tr>${app.hdrs.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+        ${notesHtml}
+      </div></div>`;
+  });
+
+  const solHtml=q.sol.map((s,si)=>{
+    const sId=`sol-item-${q.id}-${si}`;
+    return`<div class="sol-item" style="border-left-color:${tc.c}">
+      <div class="sol-h" style="color:${tc.tc}">${s.h}</div>
+      <div class="sol-b">${s.b}</div>
+      ${s.j?`<div class="journal">${s.j}</div>`:''}
+    </div>`}).join('');
+
+  const total=(q.cl||[]).length;
+  const clHtml=(q.cl||[]).map((item,i)=>`
+    <div class="cl-item">
+      <div class="chk" id="chk-${q.id}-${i}" onclick="toggleCheck('${q.id}',${i},${total})"></div>
+      <span class="cl-text">${item}</span>
+    </div>`).join('');
+
+  return`
+    <div class="q-header">
+      <div class="q-header-row">
+        <span class="paper-tag" style="background:${tc.bg};color:${tc.tc}">${q.paper} · Q${q.qn}</span>
+        <div>
+          <div class="q-title">${q.title}</div>
+          <div class="standards-row">${stdsHtml}</div>
+        </div>
+      </div>
+    </div>
+    <button class="flag-btn${p.flagged?' flagged':''}" onclick="toggleFlag('${q.id}')">
+      ${p.flagged?'⚑ Flagged for revisit':'⚐ Flag for revisit'}
+    </button>
+    <div class="acc">
+      <button class="acc-head" onclick="toggleAcc('sc-${q.id}')" style="color:${tc.c}">
+        <span>📄 Scenario &amp; requirement</span>${svgChevron('sc-'+q.id,true)}
+      </button>
+      <div id="acc-body-sc-${q.id}" class="acc-body">${scHtml}</div>
+    </div>
+    ${appHtml}
+    <div class="acc">
+      <button class="acc-head" onclick="toggleAcc('sol-${q.id}')" style="color:${tc.c}">
+        <span>✅ Model solution</span>${svgChevron('sol-'+q.id,false)}
+      </button>
+      <div id="acc-body-sol-${q.id}" class="acc-body" style="display:none">${solHtml}</div>
+    </div>
+    <div class="acc">
+      <button class="acc-head" onclick="toggleAcc('cl-${q.id}')" style="color:${tc.c}">
+        <span>☑ Self-check checklist</span>${svgChevron('cl-'+q.id,false)}
+      </button>
+      <div id="acc-body-cl-${q.id}" class="acc-body" style="display:none">
+        <p class="cl-intro">After reviewing the model solution against your Word answer, tick each point you covered. Your score saves automatically in your browser.</p>
+        ${clHtml}
+        <div class="score-bar-wrap" id="cl-score-${q.id}"></div>
+      </div>
+    </div>
+    <div style="height:32px"></div>`;
+}
+
+function renderDash(){
+  const tids=Object.keys(TOPICS);
+  const flagged=QS.filter(q=>state.progress[q.id]?.flagged);
+  const weak=QS.filter(q=>{const p=state.progress[q.id];return p&&p.total>0&&(p.score/p.total)<0.6;});
+  const topicCards=tids.map(tid=>{
+    const tc=TOPICS[tid];
+    const tqs=QS.filter(q=>q.topic===tid);
+    const attempted=tqs.filter(q=>state.progress[q.id]?.total>0).length;
+    const pct=Math.round((attempted/tqs.length)*100);
+    return`<div class="topic-card">
+      <div class="topic-card-head">
+        <span style="width:8px;height:8px;border-radius:50%;background:${tc.c};display:inline-block"></span>
+        <span class="topic-card-label">${tid}</span>
+        <span style="font-size:11px;padding:1px 7px;border-radius:3px;background:${tc.bg};color:${tc.tc}">${tc.label.split(' ')[0]}</span>
+      </div>
+      <div class="topic-card-sub">${attempted} attempted · ${tqs.filter(q=>q.loaded).length}/${tqs.length} questions loaded</div>
+      <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%;background:${tc.c}"></div></div>
+    </div>`;}).join('');
+
+  const flagHtml=flagged.length?flagged.map(q=>`
+    <div class="flag-item" onclick="selectQ('${q.id}')" style="cursor:pointer">
+      <span style="color:#dc2626;font-size:12px">⚑</span>
+      <span style="font-size:11px;font-family:monospace;color:#6b7280">${q.paper} Q${q.qn}</span>
+      <span>${q.title}</span>
+    </div>`).join(''):`<div class="empty-dash">No questions flagged yet</div>`;
+
+  const weakHtml=weak.length?weak.map(q=>{const p=state.progress[q.id];const pct=Math.round((p.score/p.total)*100);return`
+    <div class="weak-item" onclick="selectQ('${q.id}')" style="cursor:pointer">
+      <span class="pct-badge" style="background:#fee2e2;color:#991b1b">${pct}%</span>
+      <span style="font-size:11px;font-family:monospace;color:#6b7280">${q.paper} Q${q.qn}</span>
+      <span>${q.title}</span>
+    </div>`}).join(''):`<div class="empty-dash">No weak areas identified yet — complete some checklists to track performance</div>`;
+
+  return`<div class="dash-wrap">
+    <div class="dash-title">Progress dashboard</div>
+    <div class="dash-sub">Checklist scores update as you work through each question. Scores save in your browser automatically.</div>
+    <div class="topic-grid">${topicCards}</div>
+    <div style="margin-bottom:20px">
+      <div class="section-head">Flagged for revisit</div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:4px 12px">${flagHtml}</div>
+    </div>
+    <div>
+      <div class="section-head">Weak areas — below 60%</div>
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:4px 12px">${weakHtml}</div>
+    </div>
+  </div>`;}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
